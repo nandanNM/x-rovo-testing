@@ -1,0 +1,80 @@
+# 🚀 Selenium Test Framework Review
+
+## 📌 Project Overview
+This project is a robust, production-ready **Test Automation Framework** built using **Java, Selenium, Maven, and TestNG**. It incorporates the **Page Object Model (POM)** design pattern and supports Cross-Browser Testing, API Testing (RestAssured), Database Testing (MySQL), and Data-Driven Testing (Apache POI).
+
+## 🗂 Project Structure
+- **`src/main/java/com/orangehrm/…`**
+  - `actiondriver`: Wrapper classes for common Selenium actions (click, type, explicit waits etc.)
+  - `base`: Contains the `BaseClass` to initialize WebDriver, load properties, and manage teardown.
+  - `listeners`: TestNG listeners for generating detailed **ExtentReports**.
+  - `pages`: Page Object classes defining WebElements and interaction methods for individual pages.
+  - `utilities`: Helpers for reading configuration files, parsing Excel files, DB connectivity, and Log4j logging.
+- **`src/test/java/com/orangehrm/test/…`**
+  - Contains your actual TestNG test scripts (`LoginPageTest`, `ApiTest`, `DBVerificationTest`).
+- **`src/test/resources/`**
+  - Contains `testng.xml` for test suite execution and parallelization.
+  - Contains test data (like Excel files).
+- **`src/main/resources/`**
+  - `config.properties`: The main configuration file affecting test behavior.
+  - `log4j2.xml`: Configuration for console and file logging.
+
+## ⚙️ How to Configure for Your Use Cases
+To adapt this framework to your own application, you can update the following files:
+
+1. **`src/main/resources/config.properties`**
+   - **`url_base` / `url_local`**: Change these to your application's URLs.
+   - **`browser`**: Set your default browser (`chrome`, `firefox`, `edge`).
+   - **`username` / `password`**: Update with appropriate default test credentials.
+   - **`seleniumGrid`**: Set to `true` or `false` based on whether you want to run tests on a grid or on your local machine browser.
+
+2. **`pom.xml`**
+   - Add or update Java dependencies here. It's currently well updated with Selenium `4.27.0` and TestNG `7.10.2`.
+
+3. **`src/test/resources/testng.xml`**
+   - Update the `<test>` and `<classes>` sections to include your new test classes and their intended execution browsers. It is currently configured to run tests in parallel.
+
+4. **Page Objects and Tests**
+   - Create new sub-packages and classes in `com.orangehrm.pages` tailored to your application's UI.
+   - Create corresponding test classes in `com.orangehrm.test` and extend the `BaseClass`.
+
+## 🚀 How to Start All the Things
+
+### 1️⃣ Running Tests Locally (Without Grid)
+1. Ensure `seleniumGrid=false` in `config.properties`.
+2. Open your terminal at the project root (`d:/x-rovo/Selenium-Test-Framework-main`).
+3. Run the Maven test command:
+   ```bash
+   mvn clean test
+   ```
+4. Once completed, your test reports will be generated at: `src/test/resources/ExtentReport/SparkReport.html`.
+
+### 2️⃣ Running Tests on Selenium Grid via Docker
+1. Ensure Docker Desktop is installed and running on your machine.
+2. Start the Selenium Grid (Hub + Nodes for Chrome, Firefox, Edge):
+   ```bash
+   cd docker
+   docker compose up -d
+   ```
+   *(You can verify the grid is running by visiting `http://localhost:4444` in your browser)*
+3. Ensure `seleniumGrid=true` in `config.properties` (or pass it dynamically via Jenkins/Maven).
+4. Go back to the root directory and run the tests:
+   ```bash
+   cd ..
+   mvn clean test -DseleniumGrid=true
+   ```
+5. To spin down the Grid when finished:
+   ```bash
+   cd docker
+   docker compose down
+   ```
+
+### 3️⃣ CI/CD Integration (Jenkins)
+The project includes a `Jenkinsfile` which automates the entire CI process:
+- Spins up the Docker Selenium Grid.
+- Checks out the code stream.
+- Builds and runs the `mvn clean test` command using the grid.
+- Tears down the Docker containers afterwards.
+- Publishes the HTML ExtentReport and emails the results.
+
+**To use this**: Create a "Pipeline" job in Jenkins and link it to your version-control repository to pull the `Jenkinsfile` directly.
